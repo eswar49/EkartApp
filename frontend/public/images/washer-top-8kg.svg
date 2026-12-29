@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f4f6fa"/>
+      <stop offset="100%" stop-color="#e8edf5"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d2dae4"/>
+      <stop offset="45%" stop-color="#eff3f8"/>
+      <stop offset="100%" stop-color="#c3ccd8"/>
+    </linearGradient>
+    <linearGradient id="lid" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(15,23,42,0.22)"/>
+      <stop offset="100%" stop-color="rgba(15,23,42,0)"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="640" fill="url(#bg)"/>
+  <ellipse cx="322" cy="534" rx="176" ry="22" fill="url(#shadow)"/>
+  <!-- Side panel -->
+  <polygon points="168,162 204,136 204,516 168,496" fill="#adb8c7"/>
+  <!-- Top control ridge -->
+  <path d="M204,116 h252 a14,14 0 0 1 14,14 v48 h-280 v-48 a14,14 0 0 1 14,-14 z" fill="#1e293b"/>
+  <!-- Top buttons / display -->
+  <rect x="234" y="136" width="60" height="22" rx="5" fill="#0f172a"/>
+  <rect x="242" y="144" width="28" height="6" rx="2" fill="#38bdf8"/>
+  <circle cx="332" cy="147" r="7" fill="#64748b"/>
+  <circle cx="358" cy="147" r="7" fill="#64748b"/>
+  <circle cx="384" cy="147" r="7" fill="#64748b"/>
+  <circle cx="426" cy="147" r="10" fill="#2563eb"/>
+  <!-- Dark glass top lid -->
+  <polygon points="196,178 468,178 456,214 184,214" fill="url(#lid)" stroke="#475569" stroke-width="2"/>
+  <line x1="224" y1="196" x2="430" y2="196" stroke="#94a3b8" stroke-width="2" opacity="0.35"/>
+  <!-- Front body -->
+  <rect x="196" y="210" width="272" height="310" rx="10" fill="url(#body)" stroke="#b3bdca" stroke-width="2"/>
+  <!-- Subtle highlight -->
+  <rect x="218" y="232" width="24" height="262" rx="10" fill="#ffffff" opacity="0.32"/>
+  <!-- Bottom trim -->
+  <rect x="196" y="486" width="272" height="34" rx="8" fill="#64748b" opacity="0.25"/>
+  <!-- Feet -->
+  <rect x="216" y="520" width="26" height="10" rx="3" fill="#475569"/>
+  <rect x="422" y="520" width="26" height="10" rx="3" fill="#475569"/>
+</svg>

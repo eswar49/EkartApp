@@ -1,0 +1,225 @@
+@if (!isAuthPage()) {
+  <!-- Top Header -->
+  <header class="fk-header">
+    <div class="header-inner">
+      <button class="icon-menu-btn" (click)="toggleDrawer()" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="22" height="22">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+
+      <a routerLink="/" class="fk-brand">
+        <span class="brand-word">Ekart</span>
+        <span class="brand-plus">Explore <strong>Plus &#10022;</strong></span>
+      </a>
+
+      <form class="search-box" (ngSubmit)="submitSearch()">
+        <input
+          type="search"
+          [(ngModel)]="searchQuery"
+          name="search"
+          placeholder="Search for mobiles, TVs, ACs, brands and more"
+          aria-label="Search products"
+        />
+        <button type="submit" class="search-btn" aria-label="Search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" width="18" height="18">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="20" y1="20" x2="16.2" y2="16.2" />
+          </svg>
+        </button>
+      </form>
+
+      <nav class="header-actions" aria-label="Account and utility navigation">
+        @if (auth.isAdmin()) {
+          <a routerLink="/admin" routerLinkActive="active" class="role-portal-btn admin">Admin Console</a>
+        }
+        @if (auth.isSeller()) {
+          <a routerLink="/seller" routerLinkActive="active" class="role-portal-btn seller">Seller Hub</a>
+        }
+
+        <a routerLink="/wishlist" routerLinkActive="active" class="hdr-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+          </svg>
+          <span>Wishlist</span>
+          @if (api.wishlistCount() > 0) {
+            <span class="hdr-badge">{{ api.wishlistCount() }}</span>
+          }
+        </a>
+
+        <a routerLink="/orders" routerLinkActive="active" class="hdr-link">Orders</a>
+
+        <a routerLink="/cart" routerLinkActive="active" class="hdr-link cart-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+            <circle cx="9" cy="21" r="1" />
+            <circle cx="20" cy="21" r="1" />
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+          </svg>
+          <span>Cart</span>
+          @if (api.cartCount() > 0) {
+            <span class="hdr-badge orange">{{ api.cartCount() }}</span>
+          }
+        </a>
+
+        @if (auth.isLoggedIn()) {
+          <a routerLink="/profile" class="user-chip" title="View profile & saved addresses">
+            Hi, {{ auth.firstName() }}
+            @if (auth.isAdmin() || auth.isSeller()) {
+              <em class="role-tag" [class.admin]="auth.isAdmin()" [class.seller]="auth.isSeller()">
+                {{ auth.role() }}
+              </em>
+            }
+          </a>
+          <button class="auth-btn ghost" (click)="logout()">Logout</button>
+        } @else {
+          <div class="auth-cta-group">
+            <a routerLink="/login" class="auth-btn solid pulse-hover">Login</a>
+            <a routerLink="/register" class="auth-btn highlight pulse-hover">Register</a>
+          </div>
+        }
+      </nav>
+    </div>
+  </header>
+
+  <!-- Category Navbar Strip with REAL Product Images -->
+  <nav class="cat-strip" aria-label="Product categories">
+    <div class="cat-strip-inner">
+      <a
+        routerLink="/products"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true, queryParams: 'exact', matrixParams: 'ignored', paths: 'exact', fragment: 'ignored' }"
+        class="cat-tile"
+      >
+        <div class="cat-img-wrap collage">
+          <img src="/images/galaxy-s25-ultra.jpg" alt="Mobiles" loading="lazy" />
+          <img src="/images/smart-tv-55.jpg" alt="TVs" loading="lazy" />
+          <img src="/images/split-ac.jpg" alt="ACs" loading="lazy" />
+          <img src="/images/headphones.jpg" alt="Accessories" loading="lazy" />
+        </div>
+        <span class="cat-label">All <span class="cat-cnt">{{ totalProductsCount() }}</span></span>
+      </a>
+
+      @for (cat of categories; track cat) {
+        <a
+          routerLink="/products"
+          [queryParams]="{ category: cat }"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ queryParams: 'exact', matrixParams: 'ignored', paths: 'exact', fragment: 'ignored' }"
+          class="cat-tile"
+        >
+          <div class="cat-img-wrap">
+            <img [src]="categoryImages[cat]" [alt]="cat" loading="lazy" decoding="async" />
+          </div>
+          <span class="cat-label">
+            {{ cat }}
+            @if (categoryCounts().get(cat); as cnt) {
+              <span class="cat-cnt">{{ cnt }}</span>
+            }
+          </span>
+        </a>
+      }
+    </div>
+  </nav>
+
+  <!-- Slide-out Navigation Drawer -->
+  <aside class="drawer" [class.open]="drawerOpen()" aria-label="Store menu">
+    <div class="drawer-head">
+      <strong>Ekart Menu</strong>
+      <button class="close-btn" (click)="closeDrawer()" aria-label="Close menu">&times;</button>
+    </div>
+    <nav class="drawer-nav">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeDrawer()">Home Storefront</a>
+      <a routerLink="/products" routerLinkActive="active" (click)="closeDrawer()">All Products ({{ totalProductsCount() }})</a>
+      @if (auth.isLoggedIn()) {
+        <a routerLink="/profile" routerLinkActive="active" (click)="closeDrawer()">My Profile &amp; Addresses</a>
+      }
+      @if (auth.isAdmin()) {
+        <a routerLink="/admin" routerLinkActive="active" (click)="closeDrawer()">Admin Console</a>
+      }
+      @if (auth.isSeller()) {
+        <a routerLink="/seller" routerLinkActive="active" (click)="closeDrawer()">Seller Hub</a>
+      }
+      <a routerLink="/wishlist" routerLinkActive="active" (click)="closeDrawer()">Wishlist ({{ api.wishlistCount() }})</a>
+      <a routerLink="/cart" routerLinkActive="active" (click)="closeDrawer()">Cart ({{ api.cartCount() }})</a>
+      <a routerLink="/orders" routerLinkActive="active" (click)="closeDrawer()">Orders</a>
+      <div class="drawer-divider">Categories</div>
+      @for (cat of categories; track cat) {
+        <a routerLink="/products" [queryParams]="{ category: cat }" (click)="closeDrawer()">
+          <span class="drawer-cat">
+            <img [src]="categoryImages[cat]" [alt]="cat" class="drawer-thumb" loading="lazy" />
+            {{ cat }}
+          </span>
+          <span class="drawer-cnt">{{ categoryCounts().get(cat) ?? 0 }}</span>
+        </a>
+      }
+    </nav>
+  </aside>
+  @if (drawerOpen()) {
+    <div class="drawer-backdrop" (click)="closeDrawer()"></div>
+  }
+}
+
+<!-- Main Content -->
+<main [class.page-shell]="!isAuthPage()" [class.auth-shell]="isAuthPage()">
+  <router-outlet />
+</main>
+
+@if (!isAuthPage()) {
+  <!-- Dark Footer -->
+  <footer class="fk-footer" (click)="onFooterClick($event)">
+    <div class="footer-inner">
+      <div>
+        <h4>ABOUT</h4>
+        <a routerLink="/">Ekart Home</a>
+        <a routerLink="/products">Catalog</a>
+        <a routerLink="/register">Become a Seller</a>
+      </div>
+      <div>
+        <h4>CATEGORIES</h4>
+        <a routerLink="/products" [queryParams]="{ category: 'Mobiles' }">Mobiles</a>
+        <a routerLink="/products" [queryParams]="{ category: 'TVs' }">TVs &amp; Displays</a>
+        <a routerLink="/products" [queryParams]="{ category: &quot;AC's&quot; }">Air Conditioners</a>
+        <a routerLink="/products" [queryParams]="{ category: 'Accessories' }">Accessories</a>
+      </div>
+      <div>
+        <h4>APPLIANCES</h4>
+        <a routerLink="/products" [queryParams]="{ category: 'Refrigerators' }">Refrigerators</a>
+        <a routerLink="/products" [queryParams]="{ category: 'Washing Machines' }">Washing Machines</a>
+        <a routerLink="/products" [queryParams]="{ category: 'Fans' }">Fans</a>
+      </div>
+      <div>
+        <h4>OFFERS &amp; COUPONS</h4>
+        <p>Use code <strong>EKART10</strong> for 10% off</p>
+        <p>Use code <strong>SAVE500</strong> on orders &#8377;5,000+</p>
+        <p>Use code <strong>BIGSALE</strong> for 15% off &#8377;20,000+</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 Ekart &middot; Customer Storefront, Seller Hub &amp; Admin Console</span>
+    </div>
+  </footer>
+}
+
+@if (auth.authPrompt(); as prompt) {
+  <div class="modal-backdrop" (click)="auth.closePrompt()">
+    <div class="modal-card" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <button class="modal-close" (click)="auth.closePrompt()" aria-label="Close">&times;</button>
+      <div class="modal-icon">&#128274;</div>
+      <h2>Registration Required</h2>
+      <p>{{ prompt.message }}</p>
+      <div class="modal-actions">
+        <button class="btn btn-orange" (click)="auth.goToRegister()">Register Now (Free)</button>
+        <button class="btn btn-primary" (click)="auth.goToLogin()">Sign In</button>
+      </div>
+      <button class="modal-dismiss" (click)="auth.closePrompt()">Continue browsing as guest</button>
+    </div>
+  </div>
+}
+
+@if (api.toast(); as toast) {
+  <div class="toast" [class.error]="toast.type === 'error'">
+    {{ toast.text }}
+  </div>
+}
